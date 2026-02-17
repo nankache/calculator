@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор рентабельности бух. бизнеса | Abat School</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Nunito+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --purple: #5B2D8E;
+    --purple-deep: #3D1A66;
+    --purple-dark: #2A1150;
+    --purple-bg: #1E0D3A;
+    --purple-card: #2A1555;
+    --purple-input: #341A66;
+    --purple-light: #7B4DB8;
+    --orange: #F5A623;
+    --orange-bright: #FFB940;
+    --orange-dark: #D88E15;
+    --white: #FFFFFF;
+    --text-light: #D4C5E8;
+    --text-muted: #9B85B8;
+    --red: #FF5C6A;
+    --red-soft: rgba(255, 92, 106, 0.15);
+    --green: #4ECB71;
+    --green-soft: rgba(78, 203, 113, 0.15);
+  }
+  body { font-family: 'Nunito Sans', sans-serif; background: var(--purple-bg); color: var(--white); min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; top: -40%; right: -30%; width: 80vw; height: 80vw; background: radial-gradient(circle, rgba(91,45,142,0.3) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; bottom: -30%; left: -20%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(245,166,35,0.06) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  .container { max-width: 520px; margin: 0 auto; padding: 24px 16px 40px; position: relative; z-index: 1; }
+  .header { text-align: center; margin-bottom: 32px; animation: fadeInDown 0.8s ease-out; }
+  .header-badge { display: inline-block; background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: var(--purple-dark); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; padding: 7px 18px; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 3px 16px rgba(245,166,35,0.35); }
+  .header h1 { font-family: 'Montserrat', sans-serif; font-size: 27px; font-weight: 900; line-height: 1.25; margin-bottom: 12px; color: #FFFFFF; }
+  .header p { font-size: 15px; color: #D4C5E8; line-height: 1.5; max-width: 400px; margin: 0 auto; }
+  .steps { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; animation: fadeIn 1s ease-out 0.3s both; }
+  .step-dot { width: 40px; height: 5px; border-radius: 3px; background: var(--purple-card); transition: all 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .step-dot.active { background: linear-gradient(90deg, var(--orange), var(--orange-bright)); width: 56px; box-shadow: 0 0 10px rgba(245,166,35,0.3); }
+  .step-dot.done { background: var(--orange-dark); }
+  .card { background: var(--purple-card); border: 1px solid rgba(123,77,184,0.25); border-radius: 20px; padding: 28px 24px; margin-bottom: 16px; position: relative; overflow: hidden; animation: fadeInUp 0.6s ease-out; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--orange), transparent); opacity: 0.4; }
+  .card-step-label { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; color: var(--orange); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .card h2 { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--white); }
+  .field label .hint { font-weight: 400; color: var(--text-muted); font-size: 12px; display: block; margin-top: 3px; }
+  .input-wrap { position: relative; }
+  .input-wrap input { width: 100%; background: var(--purple-input); border: 1.5px solid rgba(123,77,184,0.3); border-radius: 12px; padding: 14px 50px 14px 16px; font-size: 18px; font-weight: 600; color: var(--white); font-family: 'Nunito Sans', sans-serif; transition: all 0.3s ease; outline: none; -webkit-appearance: none; -moz-appearance: textfield; }
+  .input-wrap input::-webkit-outer-spin-button, .input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .input-wrap input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(245,166,35,0.15); }
+  .input-wrap input::placeholder { color: rgba(155,133,184,0.6); font-weight: 400; font-size: 15px; }
+  .input-suffix { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 600; color: var(--text-muted); pointer-events: none; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option { display: flex; align-items: center; gap: 12px; background: var(--purple-input); border: 1.5px solid rgba(123,77,184,0.25); border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.3s ease; -webkit-tap-highlight-color: transparent; }
+  .option:hover { border-color: rgba(245,166,35,0.4); }
+  .option.selected { border-color: var(--orange); background: rgba(245,166,35,0.08); }
+  .option-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(123,77,184,0.5); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+  .option.selected .option-radio { border-color: var(--orange); }
+  .option.selected .option-radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); animation: popIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
+  .option-text { font-size: 15px; font-weight: 500; }
+  .btn { width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; font-family: 'Montserrat', sans-serif; cursor: pointer; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); display: flex; align-items: center; justify-content: center; gap: 8px; -webkit-tap-highlight-color: transparent; }
+  .btn-primary { background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: var(--purple-dark); box-shadow: 0 4px 20px rgba(245,166,35,0.35); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(245,166,35,0.45); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary { background: transparent; color: var(--text-muted); font-weight: 500; font-size: 14px; padding: 10px; font-family: 'Nunito Sans', sans-serif; }
+  .btn-secondary:hover { color: var(--white); }
+  .btn-cta { background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: var(--purple-dark); box-shadow: 0 4px 24px rgba(245,166,35,0.4); font-size: 17px; padding: 18px; border-radius: 16px; position: relative; overflow: hidden; }
+  .btn-cta::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%); animation: shimmer 3s ease-in-out infinite; }
+  .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(245,166,35,0.5); }
+  .results-section { animation: fadeInUp 0.8s ease-out; }
+  .result-hero { text-align: center; margin-bottom: 24px; padding: 32px 24px; background: var(--purple-card); border: 1px solid rgba(123,77,184,0.25); border-radius: 20px; position: relative; overflow: hidden; }
+  .result-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--red), transparent); }
+  .result-hero.good::before { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+  .result-emoji { font-size: 48px; margin-bottom: 16px; display: block; animation: popIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275) 0.3s both; }
+  .result-hero h2 { font-family: 'Montserrat', sans-serif; font-size: 21px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+  .result-hero .subtitle { color: var(--text-light); font-size: 14px; line-height: 1.5; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .metric { background: var(--purple-card); border: 1px solid rgba(123,77,184,0.2); border-radius: 16px; padding: 18px 16px; animation: fadeInUp 0.5s ease-out both; }
+  .metric:nth-child(1) { animation-delay: 0.1s; } .metric:nth-child(2) { animation-delay: 0.2s; } .metric:nth-child(3) { animation-delay: 0.3s; } .metric:nth-child(4) { animation-delay: 0.4s; }
+  .metric-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .metric-value { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; }
+  .metric-value.red { color: var(--red); } .metric-value.green { color: var(--green); } .metric-value.orange { color: var(--orange); }
+  .metric-note { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .loss-card { background: var(--red-soft); border: 1px solid rgba(255,92,106,0.25); border-radius: 16px; padding: 22px 20px; margin-bottom: 16px; text-align: center; animation: fadeInUp 0.6s ease-out 0.5s both; }
+  .loss-card .loss-label { font-size: 13px; font-weight: 700; color: var(--red); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Montserrat', sans-serif; }
+  .loss-card .loss-value { font-family: 'Montserrat', sans-serif; font-size: 32px; font-weight: 900; color: var(--red); margin-bottom: 6px; }
+  .loss-card .loss-note { font-size: 13px; color: var(--text-light); }
+  .insight-card { background: var(--purple-card); border: 1px solid rgba(123,77,184,0.2); border-radius: 16px; padding: 22px 20px; margin-bottom: 24px; animation: fadeInUp 0.6s ease-out 0.6s both; }
+  .insight-card h3 { font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--orange-bright); }
+  .insight-card p { font-size: 14px; line-height: 1.6; color: var(--text-light); }
+  .insight-card .highlight { color: var(--white); font-weight: 700; }
+  .cta-section { text-align: center; animation: fadeInUp 0.6s ease-out 0.7s both; }
+  .cta-section p { font-size: 14px; color: var(--text-light); margin-top: 12px; line-height: 1.5; }
+  .cta-section .cta-name { color: var(--orange); font-weight: 700; }
+  .screen { display: none; } .screen.active { display: block; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes shimmer { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
+  @media (max-width: 380px) { .header h1 { font-size: 23px; } .card { padding: 22px 18px; } .metric-value { font-size: 19px; } .loss-card .loss-value { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-badge">Бесплатный аудит</div>
+    <h1>Сколько вы теряете каждый месяц?</h1>
+    <p>Ответьте на 5 вопросов — и узнайте, где ваш бухгалтерский бизнес недозарабатывает</p>
+  </div>
+  <div class="steps">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+    <div class="step-dot" id="dot-5"></div>
+  </div>
+  <div class="screen active" id="screen-1">
+    <div class="card">
+      <div class="card-step-label">Шаг 1 из 5</div>
+      <h2>Сколько у вас клиентов на обслуживании?</h2>
+      <div class="field">
+        <label>Количество клиентов (юр. лиц / ИП)<span class="hint">Считайте всех, включая ИП и ООО</span></label>
+        <div class="input-wrap">
+          <input type="number" id="clients" placeholder="Например: 25" min="1" inputmode="numeric">
+          <span class="input-suffix">кл.</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="next-1" disabled>Далее →</button>
+  </div>
+  <div class="screen" id="screen-2">
+    <div class="card">
+      <div class="card-step-label">Шаг 2 из 5</div>
+      <h2>Какая у вас ежемесячная выручка?</h2>
+      <div class="field">
+        <label>Общая выручка за месяц<span class="hint">Сумма всех поступлений от клиентов</span></label>
+        <div class="input-wrap">
+          <input type="number" id="revenue" placeholder="Например: 350000" min="0" inputmode="numeric">
+          <span class="input-suffix">руб.</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="next-2" disabled>Далее →</button>
+    <button class="btn btn-secondary" onclick="goBack(1)">← Назад</button>
+  </div>
+  <div class="screen" id="screen-3">
+    <div class="card">
+      <div class="card-step-label">Шаг 3 из 5</div>
+      <h2>Сколько вы тратите на зарплаты?</h2>
+      <div class="field">
+        <label>Общий ФОТ (фонд оплаты труда) в месяц<span class="hint">Зарплаты всех сотрудников + налоги на ФОТ</span></label>
+        <div class="input-wrap">
+          <input type="number" id="payroll" placeholder="Например: 200000" min="0" inputmode="numeric">
+          <span class="input-suffix">руб.</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="next-3" disabled>Далее →</button>
+    <button class="btn btn-secondary" onclick="goBack(2)">← Назад</button>
+  </div>
+  <div class="screen" id="screen-4">
+    <div class="card">
+      <div class="card-step-label">Шаг 4 из 5</div>
+      <h2>Как вы формируете цены для клиентов?</h2>
+      <div class="options" id="pricing-options">
+        <div class="option" data-value="fixed" onclick="selectOption(this)">
+          <div class="option-radio"></div>
+          <span class="option-text">Фиксированная сумма из месяца в месяц</span>
+        </div>
+        <div class="option" data-value="approximate" onclick="selectOption(this)">
+          <div class="option-radio"></div>
+          <span class="option-text">Примерно «на глазок», по ощущению</span>
+        </div>
+        <div class="option" data-value="volume" onclick="selectOption(this)">
+          <div class="option-radio"></div>
+          <span class="option-text">С привязкой к объёму работ</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="next-4" disabled>Далее →</button>
+    <button class="btn btn-secondary" onclick="goBack(3)">← Назад</button>
+  </div>
+  <div class="screen" id="screen-5">
+    <div class="card">
+      <div class="card-step-label">Шаг 5 из 5</div>
+      <h2>Сколько часов в день вы работаете сами?</h2>
+      <div class="field">
+        <label>Ваше рабочее время в день<span class="hint">Включая вечернее время и выходные, если работаете</span></label>
+        <div class="input-wrap">
+          <input type="number" id="hours" placeholder="Например: 8" min="0" max="24" inputmode="numeric">
+          <span class="input-suffix">часов</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="calculate-btn" disabled>Узнать результат →</button>
+    <button class="btn btn-secondary" onclick="goBack(4)">← Назад</button>
+  </div>
+  <div class="screen" id="screen-result">
+    <div class="results-section">
+      <div class="result-hero" id="result-hero">
+        <span class="result-emoji" id="result-emoji"></span>
+        <h2 id="result-title"></h2>
+        <p class="subtitle" id="result-subtitle"></p>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-label">Ваша рентабельность</div><div class="metric-value" id="metric-rent"></div><div class="metric-note" id="metric-rent-note"></div></div>
+        <div class="metric"><div class="metric-label">Средний чек</div><div class="metric-value orange" id="metric-check"></div><div class="metric-note" id="metric-check-note"></div></div>
+        <div class="metric"><div class="metric-label">Стоимость часа</div><div class="metric-value" id="metric-hour"></div><div class="metric-note">вашего времени</div></div>
+        <div class="metric"><div class="metric-label">Доля ФОТ</div><div class="metric-value" id="metric-fot"></div><div class="metric-note" id="metric-fot-note"></div></div>
+      </div>
+      <div class="loss-card" id="loss-card"><div class="loss-label" id="loss-label"></div><div class="loss-value" id="loss-value"></div><div class="loss-note" id="loss-note"></div></div>
+      <div class="insight-card" id="insight-card"><h3 id="insight-title"></h3><p id="insight-text"></p></div>
+      <div class="cta-section">
+        <a href="ВСТАВЬТЕ_ССЫЛКУ_НА_ЗАПИСЬ" style="text-decoration:none;">
+          <button class="btn btn-cta">Записаться на бесплатный аудит</button>
+        </a>
+        <p>За 20 минут <span class="cta-name">Янина Рогозинская</span> покажет, как увеличить вашу прибыль в 2-3 раза — без новых клиентов</p>
+      </div>
+      <button class="btn btn-secondary" onclick="restart()" style="margin-top:12px;">Пересчитать ↻</button>
+    </div>
+  </div>
+</div>
+<script>
+let currentStep=1,pricingType=null;
+const inputs={clients:document.getElementById('clients'),revenue:document.getElementById('revenue'),payroll:document.getElementById('payroll'),hours:document.getElementById('hours')};
+function setupInput(id,btn){const i=document.getElementById(id),b=document.getElementById(btn);i.addEventListener('input',()=>{b.disabled=!(parseFloat(i.value)>0)});i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!b.disabled)b.click()})}
+setupInput('clients','next-1');setupInput('revenue','next-2');setupInput('payroll','next-3');setupInput('hours','calculate-btn');
+function selectOption(el){el.parentElement.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');pricingType=el.dataset.value;document.getElementById('next-4').disabled=false}
+function goTo(s){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(s==='result'?'screen-result':`screen-${s}`).classList.add('active');for(let i=1;i<=5;i++){const d=document.getElementById(`dot-${i}`);d.classList.remove('active','done');if(s==='result')d.classList.add('done');else if(i<s)d.classList.add('done');else if(i===s)d.classList.add('active')}currentStep=s;window.scrollTo({top:0,behavior:'smooth'})}
+function goBack(s){goTo(s)}
+document.getElementById('next-1').addEventListener('click',()=>goTo(2));
+document.getElementById('next-2').addEventListener('click',()=>goTo(3));
+document.getElementById('next-3').addEventListener('click',()=>goTo(4));
+document.getElementById('next-4').addEventListener('click',()=>goTo(5));
+document.getElementById('calculate-btn').addEventListener('click',calculate);
+function formatNum(n){return Math.round(n).toLocaleString('ru-RU')}
+function calculate(){
+const cl=parseFloat(inputs.clients.value),rev=parseFloat(inputs.revenue.value),pay=parseFloat(inputs.payroll.value),hr=parseFloat(inputs.hours.value);
+const avg=rev/cl,fot=(pay/rev)*100,profit=rev-pay,rent=(profit/rev)*100,hourR=rev/(hr*22);
+let pp;if(pricingType==='fixed')pp=0.30;else if(pricingType==='approximate')pp=0.20;else pp=0.05;
+const potRev=rev/(1-pp),mLoss=potRev-rev,yLoss=mLoss*12;
+let em,ti,su,hc;
+if(rent>=45){em='💪';ti='Ваш бизнес в хорошей форме!';su='Но даже при хорошей рентабельности есть точки роста. Давайте найдём их вместе.';hc='good'}
+else if(rent>=25){em='⚠️';ti='Вы зарабатываете меньше, чем могли бы';su='Ваша рентабельность ниже нормы. Скорее всего, часть работ выполняется бесплатно.';hc=''}
+else{em='🚨';ti='Вы критически недозарабатываете';su='При такой рентабельности бизнес работает почти в ноль. Нужны срочные изменения.';hc=''}
+const hero=document.getElementById('result-hero');hero.className='result-hero'+(hc?' '+hc:'');
+document.getElementById('result-emoji').textContent=em;document.getElementById('result-title').textContent=ti;document.getElementById('result-subtitle').textContent=su;
+const rE=document.getElementById('metric-rent');rE.textContent=Math.round(rent)+'%';rE.className='metric-value '+(rent>=45?'green':'red');document.getElementById('metric-rent-note').textContent='норма от 45%';
+document.getElementById('metric-check').textContent=formatNum(avg)+' ₽';document.getElementById('metric-check-note').textContent=avg<10000?'очень низкий':(avg<20000?'можно выше':'хороший уровень');
+const hE=document.getElementById('metric-hour');hE.textContent=formatNum(hourR)+' ₽';hE.className='metric-value '+(hourR<500?'red':(hourR<1500?'orange':'green'));
+const fE=document.getElementById('metric-fot');fE.textContent=Math.round(fot)+'%';fE.className='metric-value '+(fot>60?'red':(fot>45?'orange':'green'));document.getElementById('metric-fot-note').textContent=fot>60?'слишком высокая':(fot>45?'можно оптимизировать':'в пределах нормы');
+if(mLoss>0&&pricingType!=='volume'){document.getElementById('loss-card').style.display='block';document.getElementById('loss-label').textContent='Вы теряете ежемесячно';document.getElementById('loss-value').textContent='~'+formatNum(mLoss)+' ₽';document.getElementById('loss-note').textContent='Это '+formatNum(yLoss)+' ₽ в год из-за неоптимального ценообразования'}else{document.getElementById('loss-card').style.display='none'}
+let iT,iTx;
+if(pricingType==='fixed'){iT='💡 Главная проблема: фиксированные цены';iTx='При фиксированной оплате <span class="highlight">вы бесплатно выполняете 20-30% работ</span>. Доп. задачи, сезонные авралы, нетарифицируемые услуги — всё это вы делаете за свой счёт. Переход на оплату за объём работ увеличивает выручку в среднем <span class="highlight">в 1.5-2.5 раза</span> — без единого нового клиента.'}
+else if(pricingType==='approximate'){iT='💡 Главная проблема: цены «на глазок»';iTx='Без чёткой системы ценообразования <span class="highlight">вы не видите убыточных клиентов</span>. У вас наверняка есть клиенты, на которых вы работаете в минус — просто вы этого не знаете. Внедрение системы ценообразования увеличивает прибыль <span class="highlight">в 2-3 раза</span>.'}
+else{if(rent<45){iT='💡 У вас есть система, но рентабельность низкая';iTx='Возможно, дело в <span class="highlight">раздутом ФОТ или недостаточно высоких ценах</span>. Стоит проверить, все ли услуги тарифицируются и насколько эффективна система мотивации сотрудников. Даже при наличии системы можно найти <span class="highlight">20-40% скрытых потерь</span>.'}else{iT='💡 Хорошая база — есть куда расти';iTx='У вас выстроена система и рентабельность в норме. Следующий шаг — <span class="highlight">масштабирование и выход из операционки</span>. Стоит обратить внимание на делегирование, найм и построение команды, которая будет работать без вашего постоянного участия.'}}
+document.getElementById('insight-title').textContent=iT;document.getElementById('insight-text').innerHTML=iTx;goTo('result')}
+function restart(){inputs.clients.value='';inputs.revenue.value='';inputs.payroll.value='';inputs.hours.value='';pricingType=null;document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));document.querySelectorAll('.btn-primary').forEach(b=>b.disabled=true);document.getElementById('calculate-btn').disabled=true;goTo(1)}
+</script>
+</body>
+</html>
